@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Best Section Time 2.0 – GPX / FIT</title>
+<style>
+  :root {
+    --bg: #f3f5f8; --card: #ffffff; --text: #17202b; --muted: #5d6b7c; --line: #dde3ea;
+    --accent: #0b6bcb; --accent-text: #ffffff; --accent-soft: #e4f0fc;
+    --warn: #b42318; --route: #8796a8; --hl: #f26b1d; --pause: #d92d20; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10151b; --card: #19212a; --text: #e8edf3; --muted: #9aa8b8; --line: #2b3641;
+      --accent: #4aa3ff; --accent-text: #06121f; --accent-soft: #17304a;
+      --warn: #ff8a80; --route: #6b7b8d; --hl: #ff9248; --pause: #ff6b60;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 16px 14px 48px; }
+  h1 { font-size: 1.5rem; margin: 8px 0 2px; }
+  h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  .sub, .muted { color: var(--muted); font-size: .92rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-top: 14px; }
+  .card.drag { outline: 2px dashed var(--accent); outline-offset: -6px; }
+  input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+  .filebtn { display: inline-block; background: var(--accent); color: var(--accent-text); border: 0;
+    border-radius: 10px; padding: 12px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  input[type=file]:focus-visible + .filebtn, .tab:focus-visible, .chip:focus-visible,
+  input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .error { color: var(--warn); margin-top: 10px; font-weight: 600; }
+  .notice { margin-top: 8px; font-size: .9rem; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+  .stat .l { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; }
+  .stat .v { font-size: 1.15rem; font-weight: 650; word-break: break-word; }
+  .stat .s { color: var(--muted); font-size: .8rem; }
+  .row { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; }
+  .sep { border-top: 1px solid var(--line); margin: 14px 0; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: .85rem; color: var(--muted); }
+  input[type=text], input[type=number], select { font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  input:disabled, select:disabled { opacity: .5; }
+  input.num { width: 6.5rem; } input.small { width: 4.8rem; }
+  .switch { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 600; }
+  .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .track { width: 50px; height: 28px; border-radius: 28px; background: var(--line); position: relative; transition: background .15s; flex: none; }
+  .track::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .15s; }
+  .switch input:checked + .track { background: var(--accent); }
+  .switch input:checked + .track::after { transform: translateX(22px); }
+  .switch input:disabled + .track { opacity: .5; }
+  .switch input:focus-visible + .track { outline: 3px solid var(--accent); outline-offset: 2px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .tabs { display: flex; gap: 6px; background: var(--bg); padding: 4px; border-radius: 12px; }
+  .tab { flex: 1; border: 0; background: transparent; color: var(--text); font: inherit; font-weight: 600;
+    padding: 10px 8px; border-radius: 9px; cursor: pointer; }
+  .tab[aria-selected=true] { background: var(--accent); color: var(--accent-text); }
+  .panel { margin-top: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 20px;
+    padding: 5px 12px; font: inherit; font-size: .88rem; cursor: pointer; }
+  .chip:hover { border-color: var(--accent); }
+  .result { margin-top: 16px; background: var(--accent-soft); border-radius: 12px; padding: 14px; }
+  .result .big { font-size: 2rem; font-weight: 750; line-height: 1.15; }
+  .result .big small { font-size: 1rem; font-weight: 600; color: var(--muted); }
+  .result .lbl { color: var(--muted); font-size: .9rem; }
+  .result .stat { background: var(--card); }
+  .result.bad { background: transparent; border: 1px solid var(--warn); color: var(--warn); font-weight: 600; }
+  canvas { width: 100%; height: 300px; display: block; background: var(--bg); border-radius: 10px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: .85rem; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Best Section Time 2.0 &ndash; GPX / FIT</h1>
+  <p class="sub">Open a GPX or FIT file (or a ZIP containing one, as downloaded from Garmin) from a run, ride or walk and find your best time for a distance or best distance for a time. Everything is processed locally in your browser &ndash; nothing is uploaded.</p>
+
+  <section class="card" id="drop">
+    <input type="file" id="file" accept=".fit,.gpx,.zip,.txt,.xml,application/zip,application/x-zip-compressed,application/gpx+xml,application/xml,text/xml,text/plain,application/octet-stream">
+    <label class="filebtn" for="file">Open GPX / FIT / ZIP file</label>
+    <div id="fileName" class="muted" style="margin-top:10px">No file selected (you can also drop a file here).</div>
+    <div id="fileInfo" class="notice" hidden></div>
+    <div id="error" class="error" role="alert" hidden></div>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card" aria-labelledby="actName">
+      <h2 id="actName">Activity</h2>
+      <div id="actMeta" class="muted"></div>
+      <div class="grid" id="stats"></div>
+    </section>
+
+    <section class="card" aria-labelledby="procHead">
+      <h2 id="procHead">Data processing</h2>
+
+      <div id="fSrc" hidden>
+        <div class="field" style="max-width:26rem">
+          <label for="distSrc">Distance source</label>
+          <select id="distSrc">
+            <option value="device">Watch distance (as recorded in the FIT file)</option>
+            <option value="gps">GPS coordinates (calculated)</option>
+          </select>
+        </div>
+        <p class="muted" style="margin:6px 0 0">The watch distance is what Garmin and Strava show. Distance calculated from GPS coordinates is usually slightly longer because of GPS noise.</p>
+        <div class="sep"></div>
+      </div>
+
+      <div class="row">
+        <label class="switch">
+          <input type="checkbox" id="removeSw" role="switch">
+          <span class="track"></span><span>Remove pauses</span>
+        </label>
+        <div class="field">
+          <label for="minPause">Minimum pause to remove (s)</label>
+          <input type="number" id="minPause" class="num" min="0" step="1" value="10" inputmode="numeric">
+        </div>
+        <div class="field" id="fPauseSrc" hidden>
+          <label for="pauseSrc">Pauses detected from</label>
+          <select id="pauseSrc">
+            <option value="timer">Watch timer events (exact)</option>
+            <option value="speed">Speed (standing still)</option>
+          </select>
+        </div>
+      </div>
+      <p class="muted" style="margin:10px 0 0">A pause is a period when the timer was stopped or you were standing still. Pauses shorter than the minimum are never removed, whatever the switch position.</p>
+      <div id="pauseSummary" style="margin-top:10px;font-weight:600"></div>
+      <details id="detSpeed">
+        <summary>Pause detection settings</summary>
+        <div class="field" style="margin-top:10px">
+          <label for="speedThr">Treat as standing still below (km/h)</label>
+          <input type="number" id="speedThr" class="num" min="0.1" max="10" step="0.1" value="1.5" inputmode="decimal">
+        </div>
+        <p class="muted" style="margin:6px 0 0">Used when pauses are detected from speed. Raise it if GPS drift while standing is not detected as a pause; lower it if very slow walking is wrongly detected as a pause.</p>
+      </details>
+      <details id="pauseList" hidden>
+        <summary>Show detected pauses</summary>
+        <table><thead><tr><th>#</th><th>Clock time</th><th>At km</th><th>Duration</th></tr></thead><tbody id="pauseRows"></tbody></table>
+      </details>
+
+      <div class="sep"></div>
+
+      <div class="row">
+        <label class="switch">
+          <input type="checkbox" id="smoothSw" role="switch">
+          <span class="track"></span><span>GPS smoothing</span>
+        </label>
+        <div class="field">
+          <label for="smoothBy">Set smoothing by</label>
+          <select id="smoothBy">
+            <option value="radius">Radius (s)</option>
+            <option value="dist">Total distance (km)</option>
+          </select>
+        </div>
+        <div class="field" id="fRadius">
+          <label for="smoothR">Smoothing radius (s)</label>
+          <input type="number" id="smoothR" class="num" min="0.1" max="30" step="0.1" value="1" inputmode="decimal">
+        </div>
+        <div class="field" id="fDist" hidden>
+          <label for="smoothD">Total distance of the activity (km)</label>
+          <input type="text" id="smoothD" class="num" inputmode="decimal" placeholder="e.g. 15.15">
+        </div>
+      </div>
+      <p class="muted" style="margin:10px 0 0">Raw GPS points zigzag around the real path, which makes the distance calculated from coordinates a little too long and times a little too fast. Smoothing averages each position with its neighbours within the radius (weighted towards the centre) before distances are calculated. Off = raw file data. A radius of 1 s is a light correction (typically ~0.3&nbsp;% shorter distance); larger values shorten the distance more and can cut corners on sharp turns.</p>
+      <p class="muted" style="margin:8px 0 0"><b>Total distance mode:</b> enter the total distance you expect for the whole recording (e.g. the distance shown by Strava or your watch). The app finds the smallest radius that makes the track exactly that long. This is the full track length, pauses included, so it is not changed by the pause-removal switch. Smoothing can only shorten the track, so the value must not exceed the raw length.</p>
+      <p class="muted" style="margin:8px 0 0">Smoothing only applies to distances calculated from GPS coordinates. It is not used when the watch distance from a FIT file is the distance source.</p>
+      <div id="smoothSummary" style="margin-top:10px;font-weight:600"></div>
+    </section>
+
+    <section class="card" aria-labelledby="calcHead">
+      <h2 id="calcHead">Best effort</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab" role="tab" id="tabTime" aria-selected="true" aria-controls="panelTime">Best time for distance</button>
+        <button type="button" class="tab" role="tab" id="tabDist" aria-selected="false" aria-controls="panelDist">Best distance for time</button>
+      </div>
+      <div class="panel" id="panelTime" role="tabpanel" aria-labelledby="tabTime">
+        <div class="row">
+          <div class="field"><label for="distVal">Section distance</label>
+            <input type="text" id="distVal" class="num" inputmode="decimal" value="1"></div>
+          <div class="field"><label for="distUnit">Unit</label>
+            <select id="distUnit"><option value="1000">km</option><option value="1">m</option><option value="1609.344">mi</option></select></div>
+        </div>
+        <div class="chips" id="distChips">
+          <button type="button" class="chip" data-v="400" data-u="1">400 m</button>
+          <button type="button" class="chip" data-v="1" data-u="1000">1 km</button>
+          <button type="button" class="chip" data-v="1" data-u="1609.344">1 mi</button>
+          <button type="button" class="chip" data-v="5" data-u="1000">5 km</button>
+          <button type="button" class="chip" data-v="10" data-u="1000">10 km</button>
+        </div>
+      </div>
+      <div class="panel" id="panelDist" role="tabpanel" aria-labelledby="tabDist" hidden>
+        <div class="row">
+          <div class="field"><label for="tH">Hours</label><input type="number" id="tH" class="small" min="0" step="1" value="0" inputmode="numeric"></div>
+          <div class="field"><label for="tM">Minutes</label><input type="number" id="tM" class="small" min="0" step="1" value="12" inputmode="numeric"></div>
+          <div class="field"><label for="tS">Seconds</label><input type="number" id="tS" class="small" min="0" step="1" value="0" inputmode="numeric"></div>
+        </div>
+        <div class="chips" id="timeChips">
+          <button type="button" class="chip" data-s="60">1 min</button>
+          <button type="button" class="chip" data-s="300">5 min</button>
+          <button type="button" class="chip" data-s="720">12 min</button>
+          <button type="button" class="chip" data-s="1800">30 min</button>
+          <button type="button" class="chip" data-s="3600">1 h</button>
+        </div>
+      </div>
+      <div id="result" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="routeHead">
+      <h2 id="routeHead">Route</h2>
+      <canvas id="map" role="img" aria-label="Route of the activity with the best section highlighted"></canvas>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--route)"></span>Route</span>
+        <span><span class="dot" style="background:var(--hl)"></span>Best section</span>
+        <span><span class="dot" style="background:var(--pause)"></span>Detected pause</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+/* CORE-START */
+const R_EARTH = 6371008.8;
+const FIT_EPOCH = 631065600;            // seconds between 1970-01-01 and 1989-12-31 (FIT time base)
+const toRad = d => d * Math.PI / 180;
+
+function haversine(lat1, lon1, lat2, lon2) {
+  const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R_EARTH * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+/* ---------- file type detection (by content, so renamed files still work) ---------- */
+function detectKind(u8) {
+  if (u8.length >= 4 && u8[0] === 0x50 && u8[1] === 0x4B && (u8[2] === 3 || u8[2] === 5)) return 'zip';
+  if (u8.length >= 12 && u8[8] === 0x2E && u8[9] === 0x46 && u8[10] === 0x49 && u8[11] === 0x54) return 'fit';
+  return 'text';
+}
+
+/* ---------- ZIP ---------- */
+function zipList(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 22 - 65535); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('This ZIP archive is damaged or incomplete (no file directory found).');
+  const count = dv.getUint16(eocd + 10, true), cdOff = dv.getUint32(eocd + 16, true);
+  if (count === 0xFFFF || cdOff === 0xFFFFFFFF) throw new Error('ZIP64 archives are not supported. Unzip the file and open the .fit file directly.');
+  const dec = new TextDecoder('utf-8');
+  const out = [];
+  let pos = cdOff;
+  for (let k = 0; k < count; k++) {
+    if (pos + 46 > u8.length || dv.getUint32(pos, true) !== 0x02014b50) throw new Error('This ZIP archive is damaged (invalid file directory).');
+    const flags = dv.getUint16(pos + 8, true), method = dv.getUint16(pos + 10, true);
+    const csize = dv.getUint32(pos + 20, true), usize = dv.getUint32(pos + 24, true);
+    const nl = dv.getUint16(pos + 28, true), el = dv.getUint16(pos + 30, true), cl = dv.getUint16(pos + 32, true);
+    const off = dv.getUint32(pos + 42, true);
+    const name = dec.decode(u8.subarray(pos + 46, pos + 46 + nl));
+    out.push({ name, flags, method, csize, usize, off });
+    pos += 46 + nl + el + cl;
+  }
+  return out;
+}
+
+async function zipExtract(u8, e) {
+  if (e.flags & 1) throw new Error('The file "' + e.name + '" in this ZIP archive is password protected.');
+  if (e.csize === 0xFFFFFFFF || e.usize === 0xFFFFFFFF) throw new Error('ZIP64 archives are not supported. Unzip the file and open the .fit file directly.');
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const lo = e.off;
+  if (lo + 30 > u8.length || dv.getUint32(lo, true) !== 0x04034b50) throw new Error('This ZIP archive is damaged (invalid file header).');
+  const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+  if (start + e.csize > u8.length) throw new Error('This ZIP archive is damaged or incomplete.');
+  const data = u8.subarray(start, start + e.csize);
+  if (e.method === 0) return data.slice();
+  if (e.method === 8) {
+    if (typeof DecompressionStream !== 'function')
+      throw new Error('This browser cannot unpack ZIP files. Use a recent Chrome, Edge, Firefox or Safari, or unzip the file and open the .fit file directly.');
+    const ds = new DecompressionStream('deflate-raw');
+    const buf = await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+  throw new Error('This ZIP archive uses an unsupported compression method (' + e.method + ').');
+}
+
+/* Pick the activity file inside a ZIP: first .fit, otherwise first .gpx. Returns null when there is none. */
+function pickZipEntry(entries) {
+  const real = entries.filter(e => !/\/$/.test(e.name) && !/(^|\/)__MACOSX\//.test(e.name) && !/(^|\/)\._/.test(e.name));
+  const fits = real.filter(e => /\.fit$/i.test(e.name));
+  const gpxs = real.filter(e => /\.gpx$/i.test(e.name));
+  return { real, fits, gpxs, pick: fits[0] || gpxs[0] || null };
+}
+
+/* ---------- GPX ---------- */
+function parseGpx(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('This file is not a valid GPX or FIT file.');
+  const childText = (el, name) => { for (const c of el.children) if (c.localName === name) return c.textContent.trim(); return null; };
+  const deepText = (el, name) => { for (const c of el.getElementsByTagName('*')) if (c.localName === name) return c.textContent.trim(); return null; };
+  let els = Array.from(doc.getElementsByTagName('trkpt'));
+  if (!els.length) els = Array.from(doc.getElementsByTagName('rtept'));
+  if (!els.length) throw new Error('No track points found in this file.');
+  const points = [];
+  let noTime = 0;
+  for (const el of els) {
+    const lat = parseFloat(el.getAttribute('lat')), lon = parseFloat(el.getAttribute('lon'));
+    const ts = childText(el, 'time');
+    const t = ts ? Date.parse(ts) : NaN;
+    if (!isFinite(lat) || !isFinite(lon)) continue;
+    if (!isFinite(t)) { noTime++; continue; }
+    const ele = parseFloat(childText(el, 'ele'));
+    const hr = parseFloat(deepText(el, 'hr'));
+    points.push({ lat, lon, t, ele: isFinite(ele) ? ele : null, hr: isFinite(hr) ? hr : null, dev: null });
+  }
+  if (points.length < 2) {
+    throw new Error(noTime ? 'The file has no time stamps on its track points, so pace and best efforts cannot be calculated.'
+                           : 'Not enough valid track points in this file.');
+  }
+  let name = null, type = null;
+  const trk = doc.getElementsByTagName('trk')[0];
+  if (trk) { name = childText(trk, 'name'); type = childText(trk, 'type'); }
+  if (!name) { const md = doc.getElementsByTagName('metadata')[0]; if (md) name = childText(md, 'name'); }
+  return { source: 'gpx', name, type, points, hasGps: true, hasDevice: false, timerPauses: null, session: null };
+}
+
+/* ---------- FIT ---------- */
+function fitValue(dv, pos, size, bt, le) {
+  switch (bt & 0x1F) {
+    case 0: case 2: case 13: { if (size !== 1) return null; const v = dv.getUint8(pos); return v === 0xFF ? null : v; }
+    case 10: { if (size !== 1) return null; const v = dv.getUint8(pos); return v === 0 ? null : v; }
+    case 1: { if (size !== 1) return null; const v = dv.getInt8(pos); return v === 0x7F ? null : v; }
+    case 3: { if (size !== 2) return null; const v = dv.getInt16(pos, le); return v === 0x7FFF ? null : v; }
+    case 4: { if (size !== 2) return null; const v = dv.getUint16(pos, le); return v === 0xFFFF ? null : v; }
+    case 11: { if (size !== 2) return null; const v = dv.getUint16(pos, le); return v === 0 ? null : v; }
+    case 5: { if (size !== 4) return null; const v = dv.getInt32(pos, le); return v === 0x7FFFFFFF ? null : v; }
+    case 6: { if (size !== 4) return null; const v = dv.getUint32(pos, le); return v === 0xFFFFFFFF ? null : v; }
+    case 12: { if (size !== 4) return null; const v = dv.getUint32(pos, le); return v === 0 ? null : v; }
+    case 8: { if (size !== 4) return null; const v = dv.getFloat32(pos, le); return isNaN(v) ? null : v; }
+    case 9: { if (size !== 8) return null; const v = dv.getFloat64(pos, le); return isNaN(v) ? null : v; }
+    case 7: {
+      let e = pos; const lim = pos + size;
+      while (e < lim && dv.getUint8(e) !== 0) e++;
+      return new TextDecoder('utf-8').decode(new Uint8Array(dv.buffer, dv.byteOffset + pos, e - pos));
+    }
+    default: return null;
+  }
+}
+
+const FIT_WANT = { 20: new Set([253, 0, 1, 2, 3, 5, 78]), 21: new Set([253, 0, 1]), 18: new Set([5, 7, 8, 9, 110]) };
+const FIT_SPORT = { 1: 'running', 2: 'cycling', 5: 'swimming', 11: 'walking', 17: 'hiking', 4: 'fitness equipment', 10: 'training' };
+
+function parseFit(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const recs = [], events = [], sessions = [];
+  let off = 0, chunks = 0;
+  while (off + 12 <= u8.length) {
+    const hs = u8[off];
+    if (hs < 12 || !(u8[off + 8] === 0x2E && u8[off + 9] === 0x46 && u8[off + 10] === 0x49 && u8[off + 11] === 0x54)) break;
+    const dsize = dv.getUint32(off + 4, true);
+    let pos = off + hs;
+    const end = Math.min(u8.length, pos + dsize);
+    const defs = {};
+    let lastTs = 0;
+    chunks++;
+    while (pos < end) {
+      const h = u8[pos++];
+      let def, compTs = null;
+      if (h & 0x80) {
+        def = defs[(h >> 5) & 3];
+        const o = h & 0x1F;
+        let ts = (lastTs & ~0x1F) | o;
+        if (o < (lastTs & 0x1F)) ts += 0x20;
+        lastTs = ts; compTs = ts;
+      } else if (h & 0x40) {
+        const lt = h & 0x0F;
+        pos++;                                   // reserved
+        const le = u8[pos++] === 0;              // architecture: 0 = little endian
+        const gnum = dv.getUint16(pos, le); pos += 2;
+        const nf = u8[pos++];
+        const fields = []; let total = 0;
+        for (let i = 0; i < nf; i++) { fields.push({ num: u8[pos], size: u8[pos + 1], bt: u8[pos + 2] }); total += u8[pos + 1]; pos += 3; }
+        if (h & 0x20) {
+          const nd = u8[pos++];
+          for (let i = 0; i < nd; i++) { total += u8[pos + 1]; pos += 3; }
+        }
+        defs[lt] = { le, gnum, fields, total };
+        continue;
+      } else def = defs[h & 0x0F];
+      if (!def) throw new Error('This FIT file is damaged (data without definition).');
+      const want = FIT_WANT[def.gnum];
+      if (want) {
+        const v = {};
+        let q = pos;
+        for (const f of def.fields) {
+          if (want.has(f.num)) v[f.num] = fitValue(dv, q, f.size, f.bt, def.le);
+          q += f.size;
+        }
+        if (compTs !== null) v[253] = compTs;
+        else if (v[253] != null) lastTs = v[253];
+        if (def.gnum === 20) recs.push(v);
+        else if (def.gnum === 21) events.push(v);
+        else sessions.push(v);
+      } else if (compTs === null) {
+        // timestamp of unneeded messages still advances the compressed-timestamp base
+        let q = pos;
+        for (const f of def.fields) {
+          if (f.num === 253 && f.size === 4) { const t = fitValue(dv, q, 4, f.bt, def.le); if (t != null) lastTs = t; }
+          q += f.size;
+        }
+      }
+      pos += def.total;
+    }
+    off = end + 2;                               // skip CRC; a chained FIT file may follow
+  }
+  if (!chunks) throw new Error('This is not a valid FIT file.');
+
+  const pts = [];
+  let hasDevice = false, maxDist = 0, anyGps = false;
+  for (const r of recs) {
+    if (r[253] == null) continue;
+    const alt = r[78] != null ? r[78] / 5 - 500 : (r[2] != null ? r[2] / 5 - 500 : null);
+    const dist = r[5] != null ? r[5] / 100 : null;
+    if (dist != null && dist > maxDist) maxDist = dist;
+    const lat = r[0] != null ? r[0] * 180 / 2147483648 : null;
+    const lon = r[1] != null ? r[1] * 180 / 2147483648 : null;
+    if (lat != null && lon != null) anyGps = true;
+    pts.push({ lat, lon, t: (r[253] + FIT_EPOCH) * 1000, ele: alt, hr: r[3] != null ? r[3] : null, dev: dist });
+  }
+  hasDevice = maxDist > 0;
+  if (pts.length < 2) throw new Error('This FIT file has no activity records (it may be another kind of FIT file, e.g. a workout, course or settings file).');
+  if (!anyGps && !hasDevice) throw new Error('This FIT file has neither GPS positions nor distance, so best efforts cannot be calculated.');
+  // fill gaps: coordinates carry forward (and backward at the start), distance carries forward
+  let la = null, lo = null, dv_ = 0;
+  for (const q of pts) {
+    if (q.lat != null && q.lon != null) { la = q.lat; lo = q.lon; } else if (la != null) { q.lat = la; q.lon = lo; }
+    if (q.dev != null) dv_ = q.dev; else q.dev = dv_;
+  }
+  if (anyGps) {
+    let k = 0; while (k < pts.length && pts[k].lat == null) k++;
+    for (let i = 0; i < k; i++) { pts[i].lat = pts[k].lat; pts[i].lon = pts[k].lon; }
+  } else for (const q of pts) { q.lat = NaN; q.lon = NaN; }
+
+  // timer pauses: from a "stop" to the next "start" of the timer (event 0)
+  const timerPauses = [];
+  let stopAt = null;
+  for (const e of events) {
+    if (e[0] !== 0 || e[253] == null) continue;
+    const tm = (e[253] + FIT_EPOCH) * 1000;
+    if (e[1] === 1 || e[1] === 4 || e[1] === 8 || e[1] === 9) { if (stopAt === null) stopAt = tm; }
+    else if (e[1] === 0) { if (stopAt !== null && tm > stopAt) timerPauses.push({ start: stopAt, end: tm }); stopAt = null; }
+  }
+
+  const s = sessions[0] || null;
+  let sdist = 0, any = false;
+  for (const x of sessions) if (x[9] != null) { sdist += x[9] / 100; any = true; }
+  return {
+    source: 'fit',
+    name: s && s[110] ? s[110] : null,
+    type: s && s[5] != null ? (FIT_SPORT[s[5]] || null) : null,
+    points: pts, hasGps: anyGps, hasDevice, timerPauses,
+    session: s ? { dist: any ? sdist : null, timer: s[8] != null ? s[8] / 1000 : null, elapsed: s[7] != null ? s[7] / 1000 : null } : null
+  };
+}
+
+/* ---------- smoothing / track ---------- */
+/* Time-based triangular smoothing of positions. Timestamps are never changed.
+   Neighbours further than r seconds away (e.g. across a recording gap) are ignored. */
+function smoothPoints(p, r) {
+  if (!(r > 0)) return p.map(q => ({ lat: q.lat, lon: q.lon }));
+  const n = p.length, out = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const q = p[i];
+    let sw = 1, a = q.lat, b = q.lon;
+    for (let k = i - 1; k >= 0; k--) {
+      const d = (q.t - p[k].t) / 1000;
+      if (d >= r + 1) break;
+      const w = 1 - d / (r + 1); sw += w; a += w * p[k].lat; b += w * p[k].lon;
+    }
+    for (let k = i + 1; k < n; k++) {
+      const d = (p[k].t - q.t) / 1000;
+      if (d >= r + 1) break;
+      const w = 1 - d / (r + 1); sw += w; a += w * p[k].lat; b += w * p[k].lon;
+    }
+    out[i] = { lat: a / sw, lon: b / sw };
+  }
+  return out;
+}
+
+function trackLength(p, r) {
+  const sm = smoothPoints(p, r);
+  let s = 0;
+  for (let i = 1; i < sm.length; i++) s += haversine(sm[i - 1].lat, sm[i - 1].lon, sm[i].lat, sm[i].lon);
+  return s;
+}
+
+/* Smoothing radius (s, 0..maxR) giving a GPS track length equal to targetM. */
+function solveRadiusForDistance(p, targetM, maxR) {
+  maxR = maxR || 30;
+  const rawLen = trackLength(p, 0);
+  if (!(targetM > 0)) return { status: 'invalid', r: 0, length: rawLen, rawLen };
+  if (targetM >= rawLen) return { status: targetM - rawLen < 0.5 ? 'ok' : 'longer', r: 0, length: rawLen, rawLen };
+  const minLen = trackLength(p, maxR);
+  if (targetM < minLen) return { status: 'tooShort', r: maxR, length: minLen, rawLen, minLen };
+  let lo = 0, hi = maxR;
+  for (let it = 0; it < 40; it++) {
+    const mid = (lo + hi) / 2;
+    const len = trackLength(p, mid);
+    if (len > targetM) lo = mid; else hi = mid;
+    if (Math.abs(len - targetM) < 0.05) { lo = hi = mid; break; }
+  }
+  const r = (lo + hi) / 2;
+  return { status: 'ok', r, length: trackLength(p, r), rawLen };
+}
+
+/* Clean points and precompute segments. useDevice = distances from the watch (FIT), else from GPS (optionally smoothed). */
+function buildTrack(points, smoothR, useDevice) {
+  const p = [points[0]];
+  for (let i = 1; i < points.length; i++) if (points[i].t > p[p.length - 1].t) p.push(points[i]);
+  const n = p.length;
+  const sm = useDevice ? null : smoothPoints(p, smoothR || 0);
+  const dt = new Float64Array(n), dd = new Float64Array(n);
+  const Draw = new Float64Array(n), Traw = new Float64Array(n);
+  for (let i = 1; i < n; i++) {
+    dt[i] = (p[i].t - p[i - 1].t) / 1000;
+    dd[i] = useDevice ? Math.max(0, (p[i].dev || 0) - (p[i - 1].dev || 0))
+                      : haversine(sm[i - 1].lat, sm[i - 1].lon, sm[i].lat, sm[i].lon);
+    Draw[i] = Draw[i - 1] + dd[i];
+    Traw[i] = Traw[i - 1] + dt[i];
+  }
+  return { p, n, dt, dd, Draw, Traw };
+}
+
+/* Detect pauses and build the effective timeline (T = time, D = distance).
+   opts.pauseMode 'timer': pauses = watch timer stop->start intervals (timerPauses, in ms).
+   opts.pauseMode 'speed': pauses = runs of segments slower than opts.speedThr (km/h). */
+function analyze(track, opts, timerPauses) {
+  const { n, dt, dd, p } = track;
+  const minPause = Math.max(0, opts.minPause);
+  const pauses = [];
+  const rem = new Float64Array(n);                // fraction of each segment that is paused (0..1)
+  if (opts.pauseMode === 'timer' && timerPauses) {
+    for (const q of timerPauses) {
+      const dur = (q.end - q.start) / 1000;
+      if (!(dur > 0) || dur < minPause) continue;
+      if (q.end <= p[0].t || q.start >= p[n - 1].t) continue;
+      let s = 0; while (s + 1 < n && p[s + 1].t <= q.start) s++;       // last point at or before the stop
+      let e = n - 1; while (e - 1 >= 0 && p[e - 1].t >= q.end) e--;     // first point at or after the start
+      let dist = 0;
+      for (let k = s + 1; k <= e; k++) {
+        const ov = Math.max(0, Math.min(p[k].t, q.end) - Math.max(p[k - 1].t, q.start)) / 1000;
+        if (ov > 0 && dt[k] > 0) { const f = Math.min(1, ov / dt[k]); rem[k] = Math.min(1, rem[k] + f); dist += dd[k] * f; }
+      }
+      pauses.push({ dur, dist, startPt: s, endPt: e });
+    }
+  } else {
+    const thr = opts.speedThr / 3.6;
+    let i = 1;
+    while (i < n) {
+      if (dd[i] / dt[i] < thr) {
+        let j = i, dur = 0, dist = 0;
+        while (j < n && dd[j] / dt[j] < thr) { dur += dt[j]; dist += dd[j]; j++; }
+        if (dur >= minPause) {
+          pauses.push({ dur, dist, startPt: i - 1, endPt: j - 1 });
+          for (let k = i; k < j; k++) rem[k] = 1;
+        }
+        i = j;
+      } else i++;
+    }
+  }
+  const T = new Float64Array(n), D = new Float64Array(n);
+  let removedTime = 0;
+  for (let k = 1; k < n; k++) {
+    const f = opts.remove ? rem[k] : 0;
+    T[k] = T[k - 1] + dt[k] * (1 - f);
+    D[k] = D[k - 1] + dd[k] * (1 - f);
+    removedTime += dt[k] * f;
+  }
+  return { T, D, pauses, removed: !!opts.remove, removedTime, pauseTime: pauses.reduce((s, q) => s + q.dur, 0) };
+}
+
+function lowerBound(arr, x) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < x) lo = m + 1; else hi = m; } return lo; }
+function upperBound(arr, x) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] <= x) lo = m + 1; else hi = m; } return lo; }
+
+function distAtTime(T, D, t) {
+  const n = T.length, k = upperBound(T, t);
+  if (k === 0) return D[0];
+  if (k >= n) return D[n - 1];
+  return D[k - 1] + (t - T[k - 1]) / (T[k] - T[k - 1]) * (D[k] - D[k - 1]);
+}
+
+/* Fastest time over exactly L metres. Optimum always starts or ends on a recorded point. */
+function bestTimeForDistance(T, D, L) {
+  const n = D.length, EPS = 1e-9;
+  if (!(L > 0) || D[n - 1] < L - EPS) return null;
+  let best = Infinity, res = null;
+  for (let i = 0; i < n; i++) {
+    const target = D[i] + L;
+    if (target > D[n - 1] + EPS) break;
+    let j = lowerBound(D, target), te;
+    if (j >= n) te = T[n - 1];
+    else if (j === 0) continue;
+    else te = T[j - 1] + (target - D[j - 1]) / (D[j] - D[j - 1]) * (T[j] - T[j - 1]);
+    const dur = te - T[i];
+    if (dur < best) { best = dur; res = { time: dur, ts: T[i], te, ds: D[i] }; }
+  }
+  for (let j = 0; j < n; j++) {
+    const target = D[j] - L;
+    if (target < -EPS) continue;
+    const k = Math.max(0, upperBound(D, target) - 1);
+    let ts;
+    if (k >= n - 1 || D[k] >= target) ts = T[k];
+    else ts = T[k] + (target - D[k]) / (D[k + 1] - D[k]) * (T[k + 1] - T[k]);
+    const dur = T[j] - ts;
+    if (dur < best) { best = dur; res = { time: dur, ts, te: T[j], ds: Math.max(0, target) }; }
+  }
+  if (res) res.de = res.ds + L;
+  return res;
+}
+
+/* Longest distance over exactly W seconds. */
+function bestDistanceForTime(T, D, W) {
+  const n = T.length, total = T[n - 1], EPS = 1e-9;
+  if (!(W > 0) || total < W - EPS) return null;
+  let best = -1, res = null;
+  for (let i = 0; i < n; i++) {
+    const te = T[i] + W;
+    if (te > total + EPS) break;
+    const d = distAtTime(T, D, Math.min(te, total)) - D[i];
+    if (d > best) { best = d; res = { dist: d, ts: T[i], te, ds: D[i] }; }
+  }
+  for (let j = 0; j < n; j++) {
+    const ts = T[j] - W;
+    if (ts < -EPS) continue;
+    const d0 = distAtTime(T, D, Math.max(0, ts));
+    const d = D[j] - d0;
+    if (d > best) { best = d; res = { dist: d, ts: Math.max(0, ts), te: T[j], ds: d0 }; }
+  }
+  if (res) res.de = res.ds + res.dist;
+  return res;
+}
+
+/* Position (and recorded clock time) at effective time t (original, unsmoothed coordinates) */
+function posAtTime(track, T, t) {
+  const { p, n } = track;
+  const k = upperBound(T, t);
+  if (k === 0) return { lat: p[0].lat, lon: p[0].lon, rt: p[0].t };
+  if (k >= n) return { lat: p[n - 1].lat, lon: p[n - 1].lon, rt: p[n - 1].t };
+  const f = (t - T[k - 1]) / (T[k] - T[k - 1]), a = p[k - 1], b = p[k];
+  return { lat: a.lat + f * (b.lat - a.lat), lon: a.lon + f * (b.lon - a.lon), rt: a.t + f * (b.t - a.t) };
+}
+
+/* Elevation gain/loss with a 3 m hysteresis to suppress noise */
+function elevationStats(p) {
+  let gain = 0, loss = 0, min = Infinity, max = -Infinity, ref = null, any = false;
+  for (const q of p) {
+    if (q.ele == null) continue;
+    any = true;
+    if (q.ele < min) min = q.ele;
+    if (q.ele > max) max = q.ele;
+    if (ref == null) { ref = q.ele; continue; }
+    if (q.ele - ref > 3) { gain += q.ele - ref; ref = q.ele; }
+    else if (ref - q.ele > 3) { loss += ref - q.ele; ref = q.ele; }
+  }
+  return any ? { gain, loss, min, max } : null;
+}
+
+/* Read a user file (GPX, FIT, or ZIP containing one) into an activity. Returns { act, label, notes }. */
+async function loadActivityFromBytes(u8, fileName) {
+  let kind = detectKind(u8), label = fileName, notes = [];
+  if (kind === 'zip') {
+    const entries = zipList(u8);
+    const { real, fits, gpxs, pick } = pickZipEntry(entries);
+    if (!pick) {
+      const names = real.map(e => e.name);
+      throw new Error('This ZIP archive does not contain a FIT file (and no GPX file either)' +
+        (names.length ? '. It contains: ' + names.slice(0, 6).join(', ') + (names.length > 6 ? ', … (' + names.length + ' files)' : '') + '.' : ' – it is empty.'));
+    }
+    u8 = await zipExtract(u8, pick);
+    label = fileName + ' \u2192 ' + pick.name;
+    if (fits.length > 1) notes.push('The ZIP contains ' + fits.length + ' FIT files; using the first one (' + pick.name + ').');
+    else if (!fits.length && gpxs.length > 1) notes.push('The ZIP contains ' + gpxs.length + ' GPX files; using the first one (' + pick.name + ').');
+    kind = detectKind(u8);
+    if (kind === 'zip') throw new Error('The file inside this ZIP archive is another ZIP archive. Unpack it first.');
+  }
+  const act = kind === 'fit' ? parseFit(u8) : parseGpx(new TextDecoder('utf-8').decode(u8));
+  return { act, label, notes, kind };
+}
+/* CORE-END */
+
+/* ---------------- UI ---------------- */
+(function () {
+  if (typeof document === 'undefined') return;
+  const $ = id => document.getElementById(id);
+  let act = null, track = null, an = null, mode = 'time', hl = null, rawLen = 0, builtR = -1, builtDev = null, baseP = null;
+
+  function fmtDur(sec, dec) {
+    dec = dec || 0;
+    if (!isFinite(sec)) return '–';
+    const f = Math.pow(10, dec);
+    const s = Math.round(Math.max(0, sec) * f) / f;
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s - h * 3600 - m * 60;
+    const rs = r.toFixed(dec).padStart(dec ? 3 + dec : 2, '0');
+    return h > 0 ? h + ':' + String(m).padStart(2, '0') + ':' + rs : m + ':' + rs;
+  }
+  const fmtPace = (sec, m) => (m > 0 && sec > 0) ? fmtDur(sec / m * 1000, 0) + ' /km' : '–';
+  const fmtSpeed = (sec, m) => (sec > 0 && m > 0) ? (m / sec * 3.6).toFixed(1) + ' km/h' : '–';
+  const fmtKm = (m, d) => (m / 1000).toFixed(d == null ? 2 : d) + ' km';
+  const fmtClock = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const stat = (l, v, s) => '<div class="stat"><div class="l">' + esc(l) + '</div><div class="v">' + esc(v) + '</div>' +
+    (s ? '<div class="s">' + esc(s) + '</div>' : '') + '</div>';
+
+  function showError(msg) { const e = $('error'); e.textContent = msg; e.hidden = !msg; }
+  function showInfo(msg) { const e = $('fileInfo'); e.textContent = msg; e.hidden = !msg; }
+
+  async function handleFile(file) {
+    if (!file) return;
+    showError(''); showInfo('');
+    $('fileName').textContent = file.name;
+    try {
+      const u8 = new Uint8Array(await file.arrayBuffer());
+      const res = await loadActivityFromBytes(u8, file.name);
+      act = res.act;
+      if (!act.name) act.name = file.name.replace(/\.(gpx|fit|zip|txt|xml)$/i, '');
+      $('fileName').textContent = res.label;
+      showInfo(['Format: ' + (res.kind === 'fit' ? 'FIT' : 'GPX')].concat(res.notes).join(' · '));
+      builtR = -1; builtDev = null; track = null;
+      $('distSrc').value = 'device';
+      $('pauseSrc').value = 'timer';
+      $('smoothD').value = '';                 // the total distance belongs to one activity only
+      const probe = buildTrack(act.points, 0, !act.hasGps);
+      if (probe.n < 2) throw new Error('Not enough valid track points in this file.');
+      rawLen = act.hasGps ? buildTrack(act.points, 0, false).Draw[probe.n - 1] : 0;
+      baseP = probe.p;
+      $('smoothD').placeholder = act.hasGps ? 'raw ' + (rawLen / 1000).toFixed(2) : '';
+      $('app').hidden = false;
+      refresh();
+    } catch (err) {
+      $('app').hidden = true;
+      track = null; act = null;
+      showInfo('');
+      showError(err && err.message ? err.message : 'Could not read this file.');
+    }
+  }
+  $('file').addEventListener('change', e => { handleFile(e.target.files[0]); e.target.value = ''; });
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+  drop.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
+
+  function opts() {
+    const mp = parseFloat($('minPause').value), st = parseFloat($('speedThr').value), sr = parseFloat($('smoothR').value);
+    const bothSrc = act.hasDevice && act.hasGps;
+    $('fSrc').hidden = !bothSrc;
+    const useDevice = act.hasDevice && (!act.hasGps || $('distSrc').value === 'device');
+    const hasTimer = !!(act.timerPauses && act.timerPauses.length);
+    $('fPauseSrc').hidden = !hasTimer;
+    const pauseMode = hasTimer && $('pauseSrc').value === 'timer' ? 'timer' : 'speed';
+    $('detSpeed').hidden = pauseMode === 'timer';
+
+    ['smoothSw', 'smoothBy', 'smoothR', 'smoothD'].forEach(id => { $(id).disabled = useDevice || !act.hasGps; });
+    const by = $('smoothBy').value, on = $('smoothSw').checked && !useDevice && act.hasGps;
+    const td = parseFloat(String($('smoothD').value).replace(',', '.')) * 1000;
+    let smooth = 0, warn = '';
+    if (on && by === 'radius') smooth = Math.min(30, Math.max(0.1, isFinite(sr) ? sr : 1));
+    else if (on && by === 'dist') {
+      if (!(td > 0)) warn = 'Enter the total distance in km to calculate the smoothing.';
+      else if (baseP) {
+        const s = solveRadiusForDistance(baseP, td, 30);
+        if (s.status === 'longer') warn = 'The entered distance is longer than the raw GPS track (' + fmtKm(s.rawLen) + '). Smoothing can only shorten it, so no smoothing is applied.';
+        else if (s.status === 'tooShort') { smooth = s.r; warn = 'The entered distance cannot be reached: the maximum smoothing (30 s) gives ' + fmtKm(s.length) + '. Using 30 s.'; }
+        else smooth = s.r;
+      }
+    }
+    return {
+      remove: $('removeSw').checked,
+      minPause: isFinite(mp) && mp >= 0 ? mp : 10,
+      speedThr: isFinite(st) && st > 0 ? st : 1.5,
+      pauseMode, smooth, by, on, warn, useDevice
+    };
+  }
+
+  function refresh() {
+    if (!act) return;
+    const o = opts();
+    if (!track || o.smooth !== builtR || o.useDevice !== builtDev) {
+      track = buildTrack(act.points, o.smooth, o.useDevice); builtR = o.smooth; builtDev = o.useDevice;
+    }
+    an = analyze(track, o, act.timerPauses);
+    renderStats(o);
+    renderPauses(o);
+    renderSmooth(o);
+    recompute();
+  }
+
+  function renderSmooth(o) {
+    const cur = track.Draw[track.n - 1];
+    $('fRadius').hidden = o.by !== 'radius';
+    $('fDist').hidden = o.by !== 'dist';
+    let msg;
+    if (o.useDevice) msg = 'Smoothing is not used: distances come from the watch (' + fmtKm(cur) + ').';
+    else if (!act.hasGps) msg = 'This file has no GPS positions.';
+    else if (!o.on) msg = 'Smoothing off: raw GPS positions are used (' + fmtKm(rawLen) + ').';
+    else if (o.smooth > 0) {
+      const r = Math.round(o.smooth * 100) / 100;
+      msg = (o.by === 'dist' ? 'Calculated radius: ±' + r + ' s. ' : 'Smoothing on (±' + r + ' s): ') +
+        'track length ' + fmtKm(cur) + ' vs ' + fmtKm(rawLen) + ' raw (' +
+        (rawLen > 0 ? ((cur - rawLen) / rawLen * 100).toFixed(2) : '0.00') + ' %).';
+    } else msg = 'No smoothing applied: raw GPS positions are used (' + fmtKm(rawLen) + ').';
+    $('smoothSummary').textContent = o.warn ? (o.warn + ' ' + msg) : msg;
+  }
+
+  function renderStats(o) {
+    const { p, n, Traw, Draw } = track;
+    const T = an.T, D = an.D, effT = T[n - 1], effD = D[n - 1];
+    $('actName').textContent = act.name || 'Activity';
+    $('actMeta').textContent = [act.type, new Date(p[0].t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })].filter(Boolean).join(' · ');
+    const el = elevationStats(p);
+    const hrs = p.filter(q => q.hr != null).map(q => q.hr);
+    const html = [];
+    const subD = an.removed && an.removedTime > 0 ? 'with pauses ' + fmtKm(Draw[n - 1]) : (o.useDevice ? 'watch distance' : '');
+    html.push(stat('Distance', fmtKm(effD), subD));
+    html.push(stat('Recorded time', fmtDur(Traw[n - 1])));
+    if (an.removed && an.removedTime > 0) html.push(stat('Time without pauses', fmtDur(effT), '−' + fmtDur(an.removedTime)));
+    else if (act.session && act.session.timer) html.push(stat('Timer time (watch)', fmtDur(act.session.timer)));
+    html.push(stat('Avg pace', fmtPace(effT, effD)));
+    html.push(stat('Avg speed', fmtSpeed(effT, effD)));
+    if (el) {
+      html.push(stat('Elevation gain / loss', '+' + Math.round(el.gain) + ' / −' + Math.round(el.loss) + ' m'));
+      html.push(stat('Min / max elevation', Math.round(el.min) + ' / ' + Math.round(el.max) + ' m'));
+    }
+    if (hrs.length) html.push(stat('Avg heart rate', Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length) + ' bpm', 'max ' + Math.max.apply(null, hrs)));
+    html.push(stat('Track points', String(n)));
+    $('stats').innerHTML = html.join('');
+  }
+
+  function renderPauses(o) {
+    const mp = o.minPause, list = an.pauses;
+    const src = o.pauseMode === 'timer' ? 'watch timer events' : 'speed';
+    let msg;
+    if (!list.length) msg = 'No pauses of ' + mp + ' s or longer detected (' + src + ').';
+    else msg = list.length + (list.length === 1 ? ' pause' : ' pauses') + ' of ≥ ' + mp + ' s detected from ' + src + ', total ' + fmtDur(an.pauseTime) +
+      (an.removed ? ' — removed from the activity.' : ' — kept (removal is off).');
+    $('pauseSummary').textContent = msg;
+    $('pauseList').hidden = !list.length;
+    $('pauseRows').innerHTML = list.slice(0, 200).map((q, i) =>
+      '<tr><td>' + (i + 1) + '</td><td>' + fmtClock(track.p[q.startPt].t) + '</td><td>' +
+      (track.Draw[q.startPt] / 1000).toFixed(2) + '</td><td>' + fmtDur(q.dur) + '</td></tr>').join('');
+  }
+
+  function readDistance() {
+    const v = parseFloat(String($('distVal').value).replace(',', '.'));
+    const u = parseFloat($('distUnit').value);
+    return isFinite(v) && v > 0 ? v * u : NaN;
+  }
+  function readTime() {
+    const g = id => { const x = parseFloat($(id).value); return isFinite(x) && x >= 0 ? x : 0; };
+    return g('tH') * 3600 + g('tM') * 60 + g('tS');
+  }
+
+  function recompute() {
+    const out = $('result');
+    hl = null;
+    if (!track) { out.innerHTML = ''; return; }
+    const { T, D } = an, n = T.length;
+    let html = '', r = null;
+    if (mode === 'time') {
+      const L = readDistance();
+      if (!isFinite(L)) html = '<div class="result bad">Enter a section distance greater than 0.</div>';
+      else {
+        r = bestTimeForDistance(T, D, L);
+        if (!r) html = '<div class="result bad">The activity is shorter (' + fmtKm(D[n - 1]) + ') than the requested distance (' + fmtKm(L, 3) + ').</div>';
+        else html = '<div class="result"><div class="lbl">Best time for ' + esc(fmtKm(L, 3)) + '</div>' +
+          '<div class="big">' + fmtDur(r.time, 1) + '</div><div class="grid">' +
+          stat('Pace', fmtPace(r.time, L)) + stat('Speed', fmtSpeed(r.time, L)) +
+          stat('Section', fmtKm(r.ds, 2) + ' → ' + fmtKm(r.de, 2)) +
+          stat('Clock time', fmtClock(posAtTime(track, T, r.ts).rt) + ' – ' + fmtClock(posAtTime(track, T, r.te).rt)) +
+          '</div></div>';
+      }
+    } else {
+      const W = readTime();
+      if (!(W > 0)) html = '<div class="result bad">Enter a time greater than 0.</div>';
+      else {
+        r = bestDistanceForTime(T, D, W);
+        if (!r) html = '<div class="result bad">The activity time' + (an.removed ? ' (without pauses)' : '') + ' is ' + fmtDur(T[n - 1]) + ', shorter than the requested ' + fmtDur(W) + '.</div>';
+        else html = '<div class="result"><div class="lbl">Best distance in ' + esc(fmtDur(W)) + '</div>' +
+          '<div class="big">' + (r.dist / 1000).toFixed(3) + ' <small>km</small></div>' +
+          '<div class="lbl">' + Math.round(r.dist) + ' m · ' + (r.dist / 1609.344).toFixed(3) + ' mi</div><div class="grid">' +
+          stat('Pace', fmtPace(W, r.dist)) + stat('Speed', fmtSpeed(W, r.dist)) +
+          stat('Section', fmtKm(r.ds, 2) + ' → ' + fmtKm(r.de, 2)) +
+          stat('Clock time', fmtClock(posAtTime(track, T, r.ts).rt) + ' – ' + fmtClock(posAtTime(track, T, r.te).rt)) +
+          '</div></div>';
+      }
+    }
+    if (r) hl = { ts: r.ts, te: r.te };
+    out.innerHTML = html;
+    drawMap();
+  }
+
+  function drawMap() {
+    if (!track) return;
+    const cv = $('map'), dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    const css = getComputedStyle(document.documentElement);
+    const col = k => css.getPropertyValue(k).trim();
+    if (!act.hasGps) {
+      g.fillStyle = col('--muted'); g.font = '15px system-ui, sans-serif'; g.textAlign = 'center';
+      g.fillText('This file has no GPS positions (e.g. indoor activity).', w / 2, h / 2);
+      return;
+    }
+    const p = track.p;
+    let minLa = Infinity, maxLa = -Infinity, minLo = Infinity, maxLo = -Infinity;
+    for (const q of p) {
+      if (q.lat < minLa) minLa = q.lat; if (q.lat > maxLa) maxLa = q.lat;
+      if (q.lon < minLo) minLo = q.lon; if (q.lon > maxLo) maxLo = q.lon;
+    }
+    const k = Math.cos(toRad((minLa + maxLa) / 2));
+    const spanX = Math.max((maxLo - minLo) * k, 1e-7), spanY = Math.max(maxLa - minLa, 1e-7), pad = 16;
+    const sc = Math.min((w - 2 * pad) / spanX, (h - 2 * pad) / spanY);
+    const ox = (w - spanX * sc) / 2, oy = (h - spanY * sc) / 2;
+    const X = lon => ox + (lon - minLo) * k * sc, Y = lat => h - (oy + (lat - minLa) * sc);
+    g.lineJoin = g.lineCap = 'round';
+    g.strokeStyle = col('--route'); g.lineWidth = 2.5; g.beginPath();
+    p.forEach((q, i) => i ? g.lineTo(X(q.lon), Y(q.lat)) : g.moveTo(X(q.lon), Y(q.lat)));
+    g.stroke();
+    if (hl) {
+      const T = an.T, pts = [posAtTime(track, T, hl.ts)];
+      for (let i = upperBound(T, hl.ts); i < lowerBound(T, hl.te) && i < p.length; i++) pts.push(p[i]);
+      pts.push(posAtTime(track, T, hl.te));
+      g.strokeStyle = col('--hl'); g.lineWidth = 5; g.beginPath();
+      pts.forEach((q, i) => i ? g.lineTo(X(q.lon), Y(q.lat)) : g.moveTo(X(q.lon), Y(q.lat)));
+      g.stroke();
+    }
+    g.fillStyle = col('--pause');
+    for (const q of an.pauses) { const s = p[q.startPt]; g.beginPath(); g.arc(X(s.lon), Y(s.lat), 4, 0, 6.2832); g.fill(); }
+    const mark = (q, c) => { g.beginPath(); g.arc(X(q.lon), Y(q.lat), 6, 0, 6.2832); g.fillStyle = c; g.fill();
+      g.lineWidth = 2; g.strokeStyle = col('--card'); g.stroke(); };
+    mark(p[0], '#1a7f4b'); mark(p[p.length - 1], '#17202b');
+  }
+  window.addEventListener('resize', drawMap);
+
+  ['removeSw', 'smoothSw', 'smoothBy', 'distSrc', 'pauseSrc'].forEach(id => $(id).addEventListener('change', refresh));
+  ['minPause', 'speedThr', 'smoothR', 'smoothD'].forEach(id => $(id).addEventListener('input', refresh));
+  ['distVal', 'distUnit', 'tH', 'tM', 'tS'].forEach(id => $(id).addEventListener('input', recompute));
+
+  function setMode(m) {
+    mode = m;
+    $('tabTime').setAttribute('aria-selected', m === 'time');
+    $('tabDist').setAttribute('aria-selected', m === 'dist');
+    $('panelTime').hidden = m !== 'time';
+    $('panelDist').hidden = m !== 'dist';
+    recompute();
+  }
+  $('tabTime').addEventListener('click', () => setMode('time'));
+  $('tabDist').addEventListener('click', () => setMode('dist'));
+  $('distChips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    $('distVal').value = b.dataset.v; $('distUnit').value = b.dataset.u; recompute();
+  });
+  $('timeChips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const s = +b.dataset.s;
+    $('tH').value = Math.floor(s / 3600); $('tM').value = Math.floor((s % 3600) / 60); $('tS').value = s % 60;
+    recompute();
+  });
+})();
+</script>
+</body>
+</html>

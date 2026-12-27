@@ -3,20 +3,40 @@
 <head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>Best Section Time 2.0 â€“ GPX / FIT</title>
+<meta name="color-scheme" content="dark light">
+<title>Best Section Time 2.0</title>
+<meta name="application-name" content="Best Section Time 2.0">
+<meta name="apple-mobile-web-app-title" content="Best Section Time 2.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#10151b">
+<script>
+/* Theme: dark by default; the user's last choice is remembered on this device. Runs before first paint. */
+(function () {
+  var t = 'dark';
+  try { var s = localStorage.getItem('bst-theme'); if (s === 'light' || s === 'dark') t = s; } catch (e) {}
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  :root {
+  /* Dark is the default theme; Light is selected with the switch (data-theme="light"). */
+  :root, :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #10151b; --card: #19212a; --text: #e8edf3; --muted: #9aa8b8; --line: #2b3641;
+    --accent: #4aa3ff; --accent-text: #06121f; --accent-soft: #17304a;
+    --warn: #ff8a80; --route: #6b7b8d; --hl: #ff9248; --pause: #ff6b60;
+    --start: #5fd18f; --end: #e8edf3; --radius: 14px;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
     --bg: #f3f5f8; --card: #ffffff; --text: #17202b; --muted: #5d6b7c; --line: #dde3ea;
     --accent: #0b6bcb; --accent-text: #ffffff; --accent-soft: #e4f0fc;
-    --warn: #b42318; --route: #8796a8; --hl: #f26b1d; --pause: #d92d20; --radius: 14px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #10151b; --card: #19212a; --text: #e8edf3; --muted: #9aa8b8; --line: #2b3641;
-      --accent: #4aa3ff; --accent-text: #06121f; --accent-soft: #17304a;
-      --warn: #ff8a80; --route: #6b7b8d; --hl: #ff9248; --pause: #ff6b60;
-    }
+    --warn: #b42318; --route: #8796a8; --hl: #f26b1d; --pause: #d92d20;
+    --start: #1a7f4b; --end: #17202b;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -24,6 +44,24 @@
     font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
   .wrap { max-width: 860px; margin: 0 auto; padding: 16px 14px 48px; }
   h1 { font-size: 1.5rem; margin: 8px 0 2px; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
+  .top .tools { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; margin-top: 10px; }
+  .top .switch { font-size: .9rem; }
+  .linkbtn { background: transparent; color: var(--accent); border: 1px solid var(--line); border-radius: 10px;
+    padding: 6px 14px; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+  .linkbtn:hover { border-color: var(--accent); }
+  .linkbtn:focus-visible, .dlg-close:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  dialog.about { width: min(92vw, 30rem); max-height: 90vh; overflow: auto; margin: auto; padding: 0;
+    background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  dialog.about::backdrop { background: rgba(0,0,0,.55); }
+  .about-body { padding: 22px 22px 18px; }
+  .about-body h2 { font-size: 1.3rem; margin: 0 0 14px; line-height: 1.25; }
+  .about-body p { margin: 0 0 12px; line-height: 1.55; }
+  .about-body .copy { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+  .about-actions { display: flex; justify-content: flex-end; padding: 0 22px 20px; }
+  .dlg-close { background: var(--accent); color: var(--accent-text); border: 0; border-radius: 10px;
+    padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; }
   h2 { font-size: 1.1rem; margin: 0 0 10px; }
   .sub, .muted { color: var(--muted); font-size: .92rem; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-top: 14px; }
@@ -79,13 +117,22 @@
   .result.bad { background: transparent; border: 1px solid var(--warn); color: var(--warn); font-weight: 600; }
   canvas { width: 100%; height: 300px; display: block; background: var(--bg); border-radius: 10px; }
   .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: .85rem; color: var(--muted); }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; box-shadow: 0 0 0 1px var(--line); }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main class="wrap">
-  <h1>Best Section Time 2.0 &ndash; GPX / FIT</h1>
+  <div class="top">
+    <h1>Best Section Time 2.0</h1>
+    <div class="tools">
+      <button type="button" class="linkbtn" id="aboutBtn" aria-haspopup="dialog">About</button>
+      <label class="switch" title="Switch between dark and light mode">
+        <input type="checkbox" id="themeSw" role="switch" checked>
+        <span class="track"></span><span id="themeLbl">Dark mode</span>
+      </label>
+    </div>
+  </div>
   <p class="sub">Open a GPX or FIT file (or a ZIP containing one, as downloaded from Garmin) from a run, ride or walk and find your best time for a distance or best distance for a time. Everything is processed locally in your browser &ndash; nothing is uploaded.</p>
 
   <section class="card" id="drop">
@@ -224,10 +271,24 @@
         <span><span class="dot" style="background:var(--route)"></span>Route</span>
         <span><span class="dot" style="background:var(--hl)"></span>Best section</span>
         <span><span class="dot" style="background:var(--pause)"></span>Detected pause</span>
+        <span><span class="dot" style="background:var(--start)"></span>Start of the activity</span>
+        <span><span class="dot" style="background:var(--end)"></span>End of the activity</span>
       </div>
     </section>
   </div>
 </main>
+
+<dialog class="about" id="aboutDlg" aria-labelledby="aboutTitle">
+  <div class="about-body">
+    <h2 id="aboutTitle">About Best Section Time 2.0</h2>
+    <p>Best Section Time 2.0 is the successor to the original Android application, privately released in 2022.</p>
+    <p>The concept was originally inspired by Endomondo&rsquo;s Best Distance feature.</p>
+    <p class="copy">&copy; 2026 Wies?aw Strza?a. All rights reserved.</p>
+  </div>
+  <div class="about-actions">
+    <button type="button" class="dlg-close" id="aboutClose">Close</button>
+  </div>
+</dialog>
 
 <script>
 /* CORE-START */
@@ -684,7 +745,7 @@ async function loadActivityFromBytes(u8, fileName) {
     if (!pick) {
       const names = real.map(e => e.name);
       throw new Error('This ZIP archive does not contain a FIT file (and no GPX file either)' +
-        (names.length ? '. It contains: ' + names.slice(0, 6).join(', ') + (names.length > 6 ? ', â€¦ (' + names.length + ' files)' : '') + '.' : ' â€“ it is empty.'));
+        (names.length ? '. It contains: ' + names.slice(0, 6).join(', ') + (names.length > 6 ? ', … (' + names.length + ' files)' : '') + '.' : ' – it is empty.'));
     }
     u8 = await zipExtract(u8, pick);
     label = fileName + ' \u2192 ' + pick.name;
@@ -706,15 +767,15 @@ async function loadActivityFromBytes(u8, fileName) {
 
   function fmtDur(sec, dec) {
     dec = dec || 0;
-    if (!isFinite(sec)) return 'â€“';
+    if (!isFinite(sec)) return '–';
     const f = Math.pow(10, dec);
     const s = Math.round(Math.max(0, sec) * f) / f;
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s - h * 3600 - m * 60;
     const rs = r.toFixed(dec).padStart(dec ? 3 + dec : 2, '0');
     return h > 0 ? h + ':' + String(m).padStart(2, '0') + ':' + rs : m + ':' + rs;
   }
-  const fmtPace = (sec, m) => (m > 0 && sec > 0) ? fmtDur(sec / m * 1000, 0) + ' /km' : 'â€“';
-  const fmtSpeed = (sec, m) => (sec > 0 && m > 0) ? (m / sec * 3.6).toFixed(1) + ' km/h' : 'â€“';
+  const fmtPace = (sec, m) => (m > 0 && sec > 0) ? fmtDur(sec / m * 1000, 0) + ' /km' : '–';
+  const fmtSpeed = (sec, m) => (sec > 0 && m > 0) ? (m / sec * 3.6).toFixed(1) + ' km/h' : '–';
   const fmtKm = (m, d) => (m / 1000).toFixed(d == null ? 2 : d) + ' km';
   const fmtClock = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -734,7 +795,7 @@ async function loadActivityFromBytes(u8, fileName) {
       act = res.act;
       if (!act.name) act.name = file.name.replace(/\.(gpx|fit|zip|txt|xml)$/i, '');
       $('fileName').textContent = res.label;
-      showInfo(['Format: ' + (res.kind === 'fit' ? 'FIT' : 'GPX')].concat(res.notes).join(' Â· '));
+      showInfo(['Format: ' + (res.kind === 'fit' ? 'FIT' : 'GPX')].concat(res.notes).join(' · '));
       builtR = -1; builtDev = null; track = null;
       $('distSrc').value = 'device';
       $('pauseSrc').value = 'timer';
@@ -814,7 +875,7 @@ async function loadActivityFromBytes(u8, fileName) {
     else if (!o.on) msg = 'Smoothing off: raw GPS positions are used (' + fmtKm(rawLen) + ').';
     else if (o.smooth > 0) {
       const r = Math.round(o.smooth * 100) / 100;
-      msg = (o.by === 'dist' ? 'Calculated radius: Â±' + r + ' s. ' : 'Smoothing on (Â±' + r + ' s): ') +
+      msg = (o.by === 'dist' ? 'Calculated radius: ±' + r + ' s. ' : 'Smoothing on (±' + r + ' s): ') +
         'track length ' + fmtKm(cur) + ' vs ' + fmtKm(rawLen) + ' raw (' +
         (rawLen > 0 ? ((cur - rawLen) / rawLen * 100).toFixed(2) : '0.00') + ' %).';
     } else msg = 'No smoothing applied: raw GPS positions are used (' + fmtKm(rawLen) + ').';
@@ -825,19 +886,19 @@ async function loadActivityFromBytes(u8, fileName) {
     const { p, n, Traw, Draw } = track;
     const T = an.T, D = an.D, effT = T[n - 1], effD = D[n - 1];
     $('actName').textContent = act.name || 'Activity';
-    $('actMeta').textContent = [act.type, new Date(p[0].t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })].filter(Boolean).join(' Â· ');
+    $('actMeta').textContent = [act.type, new Date(p[0].t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })].filter(Boolean).join(' · ');
     const el = elevationStats(p);
     const hrs = p.filter(q => q.hr != null).map(q => q.hr);
     const html = [];
     const subD = an.removed && an.removedTime > 0 ? 'with pauses ' + fmtKm(Draw[n - 1]) : (o.useDevice ? 'watch distance' : '');
     html.push(stat('Distance', fmtKm(effD), subD));
     html.push(stat('Recorded time', fmtDur(Traw[n - 1])));
-    if (an.removed && an.removedTime > 0) html.push(stat('Time without pauses', fmtDur(effT), 'âˆ’' + fmtDur(an.removedTime)));
+    if (an.removed && an.removedTime > 0) html.push(stat('Time without pauses', fmtDur(effT), '?' + fmtDur(an.removedTime)));
     else if (act.session && act.session.timer) html.push(stat('Timer time (watch)', fmtDur(act.session.timer)));
     html.push(stat('Avg pace', fmtPace(effT, effD)));
     html.push(stat('Avg speed', fmtSpeed(effT, effD)));
     if (el) {
-      html.push(stat('Elevation gain / loss', '+' + Math.round(el.gain) + ' / âˆ’' + Math.round(el.loss) + ' m'));
+      html.push(stat('Elevation gain / loss', '+' + Math.round(el.gain) + ' / ?' + Math.round(el.loss) + ' m'));
       html.push(stat('Min / max elevation', Math.round(el.min) + ' / ' + Math.round(el.max) + ' m'));
     }
     if (hrs.length) html.push(stat('Avg heart rate', Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length) + ' bpm', 'max ' + Math.max.apply(null, hrs)));
@@ -850,8 +911,8 @@ async function loadActivityFromBytes(u8, fileName) {
     const src = o.pauseMode === 'timer' ? 'watch timer events' : 'speed';
     let msg;
     if (!list.length) msg = 'No pauses of ' + mp + ' s or longer detected (' + src + ').';
-    else msg = list.length + (list.length === 1 ? ' pause' : ' pauses') + ' of â‰¥ ' + mp + ' s detected from ' + src + ', total ' + fmtDur(an.pauseTime) +
-      (an.removed ? ' â€” removed from the activity.' : ' â€” kept (removal is off).');
+    else msg = list.length + (list.length === 1 ? ' pause' : ' pauses') + ' of ? ' + mp + ' s detected from ' + src + ', total ' + fmtDur(an.pauseTime) +
+      (an.removed ? ' — removed from the activity.' : ' — kept (removal is off).');
     $('pauseSummary').textContent = msg;
     $('pauseList').hidden = !list.length;
     $('pauseRows').innerHTML = list.slice(0, 200).map((q, i) =>
@@ -884,8 +945,8 @@ async function loadActivityFromBytes(u8, fileName) {
         else html = '<div class="result"><div class="lbl">Best time for ' + esc(fmtKm(L, 3)) + '</div>' +
           '<div class="big">' + fmtDur(r.time, 1) + '</div><div class="grid">' +
           stat('Pace', fmtPace(r.time, L)) + stat('Speed', fmtSpeed(r.time, L)) +
-          stat('Section', fmtKm(r.ds, 2) + ' â†’ ' + fmtKm(r.de, 2)) +
-          stat('Clock time', fmtClock(posAtTime(track, T, r.ts).rt) + ' â€“ ' + fmtClock(posAtTime(track, T, r.te).rt)) +
+          stat('Section', fmtKm(r.ds, 2) + ' ? ' + fmtKm(r.de, 2)) +
+          stat('Clock time', fmtClock(posAtTime(track, T, r.ts).rt) + ' – ' + fmtClock(posAtTime(track, T, r.te).rt)) +
           '</div></div>';
       }
     } else {
@@ -896,10 +957,10 @@ async function loadActivityFromBytes(u8, fileName) {
         if (!r) html = '<div class="result bad">The activity time' + (an.removed ? ' (without pauses)' : '') + ' is ' + fmtDur(T[n - 1]) + ', shorter than the requested ' + fmtDur(W) + '.</div>';
         else html = '<div class="result"><div class="lbl">Best distance in ' + esc(fmtDur(W)) + '</div>' +
           '<div class="big">' + (r.dist / 1000).toFixed(3) + ' <small>km</small></div>' +
-          '<div class="lbl">' + Math.round(r.dist) + ' m Â· ' + (r.dist / 1609.344).toFixed(3) + ' mi</div><div class="grid">' +
+          '<div class="lbl">' + Math.round(r.dist) + ' m · ' + (r.dist / 1609.344).toFixed(3) + ' mi</div><div class="grid">' +
           stat('Pace', fmtPace(W, r.dist)) + stat('Speed', fmtSpeed(W, r.dist)) +
-          stat('Section', fmtKm(r.ds, 2) + ' â†’ ' + fmtKm(r.de, 2)) +
-          stat('Clock time', fmtClock(posAtTime(track, T, r.ts).rt) + ' â€“ ' + fmtClock(posAtTime(track, T, r.te).rt)) +
+          stat('Section', fmtKm(r.ds, 2) + ' ? ' + fmtKm(r.de, 2)) +
+          stat('Clock time', fmtClock(posAtTime(track, T, r.ts).rt) + ' – ' + fmtClock(posAtTime(track, T, r.te).rt)) +
           '</div></div>';
       }
     }
@@ -951,9 +1012,36 @@ async function loadActivityFromBytes(u8, fileName) {
     for (const q of an.pauses) { const s = p[q.startPt]; g.beginPath(); g.arc(X(s.lon), Y(s.lat), 4, 0, 6.2832); g.fill(); }
     const mark = (q, c) => { g.beginPath(); g.arc(X(q.lon), Y(q.lat), 6, 0, 6.2832); g.fillStyle = c; g.fill();
       g.lineWidth = 2; g.strokeStyle = col('--card'); g.stroke(); };
-    mark(p[0], '#1a7f4b'); mark(p[p.length - 1], '#17202b');
+    mark(p[0], col('--start')); mark(p[p.length - 1], col('--end'));
   }
   window.addEventListener('resize', drawMap);
+
+  /* ---- light / dark theme ---- */
+  function applyTheme(t, save) {
+    document.documentElement.setAttribute('data-theme', t);
+    $('themeSw').checked = t === 'dark';
+    $('themeLbl').textContent = t === 'dark' ? 'Dark mode' : 'Light mode';
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', t === 'dark' ? '#10151b' : '#f3f5f8');
+    if (save) { try { localStorage.setItem('bst-theme', t); } catch (e) {} }
+    drawMap();
+  }
+  $('themeSw').addEventListener('change', e => applyTheme(e.target.checked ? 'dark' : 'light', true));
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark', false);
+
+  /* ---- About dialog ---- */
+  const dlg = $('aboutDlg');
+  $('aboutBtn').addEventListener('click', () => {
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.setAttribute('open', '');
+  });
+  function closeAbout() {
+    if (typeof dlg.close === 'function') dlg.close();
+    else dlg.removeAttribute('open');
+    $('aboutBtn').focus();
+  }
+  $('aboutClose').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); closeAbout(); });
+  dlg.addEventListener('click', e => { if (e.target === dlg) closeAbout(); });   // click on the dimmed area closes it
 
   ['removeSw', 'smoothSw', 'smoothBy', 'distSrc', 'pauseSrc'].forEach(id => $(id).addEventListener('change', refresh));
   ['minPause', 'speedThr', 'smoothR', 'smoothD'].forEach(id => $(id).addEventListener('input', refresh));

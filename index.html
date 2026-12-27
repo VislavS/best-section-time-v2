@@ -283,7 +283,7 @@
     <h2 id="aboutTitle">About Best Section Time 2.0</h2>
     <p>Best Section Time 2.0 is the successor to the original Android application, privately released in 2022.</p>
     <p>The concept was originally inspired by Endomondo&rsquo;s Best Distance feature.</p>
-    <p class="copy">&copy; 2026 Wies?aw Strza?a. All rights reserved.</p>
+    <p class="copy">&copy; 2026 Wies&lstrok;aw Strza&lstrok;a. All rights reserved.</p>
   </div>
   <div class="about-actions">
     <button type="button" class="dlg-close" id="aboutClose">Close</button>
@@ -745,7 +745,7 @@ async function loadActivityFromBytes(u8, fileName) {
     if (!pick) {
       const names = real.map(e => e.name);
       throw new Error('This ZIP archive does not contain a FIT file (and no GPX file either)' +
-        (names.length ? '. It contains: ' + names.slice(0, 6).join(', ') + (names.length > 6 ? ', … (' + names.length + ' files)' : '') + '.' : ' – it is empty.'));
+        (names.length ? '. It contains: ' + names.slice(0, 6).join(', ') + (names.length > 6 ? ', \u2026 (' + names.length + ' files)' : '') + '.' : ' \u2013 it is empty.'));
     }
     u8 = await zipExtract(u8, pick);
     label = fileName + ' \u2192 ' + pick.name;
@@ -767,15 +767,15 @@ async function loadActivityFromBytes(u8, fileName) {
 
   function fmtDur(sec, dec) {
     dec = dec || 0;
-    if (!isFinite(sec)) return '–';
+    if (!isFinite(sec)) return '\u2013';
     const f = Math.pow(10, dec);
     const s = Math.round(Math.max(0, sec) * f) / f;
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s - h * 3600 - m * 60;
     const rs = r.toFixed(dec).padStart(dec ? 3 + dec : 2, '0');
     return h > 0 ? h + ':' + String(m).padStart(2, '0') + ':' + rs : m + ':' + rs;
   }
-  const fmtPace = (sec, m) => (m > 0 && sec > 0) ? fmtDur(sec / m * 1000, 0) + ' /km' : '–';
-  const fmtSpeed = (sec, m) => (sec > 0 && m > 0) ? (m / sec * 3.6).toFixed(1) + ' km/h' : '–';
+  const fmtPace = (sec, m) => (m > 0 && sec > 0) ? fmtDur(sec / m * 1000, 0) + ' /km' : '\u2013';
+  const fmtSpeed = (sec, m) => (sec > 0 && m > 0) ? (m / sec * 3.6).toFixed(1) + ' km/h' : '\u2013';
   const fmtKm = (m, d) => (m / 1000).toFixed(d == null ? 2 : d) + ' km';
   const fmtClock = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -795,7 +795,7 @@ async function loadActivityFromBytes(u8, fileName) {
       act = res.act;
       if (!act.name) act.name = file.name.replace(/\.(gpx|fit|zip|txt|xml)$/i, '');
       $('fileName').textContent = res.label;
-      showInfo(['Format: ' + (res.kind === 'fit' ? 'FIT' : 'GPX')].concat(res.notes).join(' · '));
+      showInfo(['Format: ' + (res.kind === 'fit' ? 'FIT' : 'GPX')].concat(res.notes).join(' \u00b7 '));
       builtR = -1; builtDev = null; track = null;
       $('distSrc').value = 'device';
       $('pauseSrc').value = 'timer';
@@ -875,7 +875,7 @@ async function loadActivityFromBytes(u8, fileName) {
     else if (!o.on) msg = 'Smoothing off: raw GPS positions are used (' + fmtKm(rawLen) + ').';
     else if (o.smooth > 0) {
       const r = Math.round(o.smooth * 100) / 100;
-      msg = (o.by === 'dist' ? 'Calculated radius: ±' + r + ' s. ' : 'Smoothing on (±' + r + ' s): ') +
+      msg = (o.by === 'dist' ? 'Calculated radius: \u00b1' + r + ' s. ' : 'Smoothing on (\u00b1' + r + ' s): ') +
         'track length ' + fmtKm(cur) + ' vs ' + fmtKm(rawLen) + ' raw (' +
         (rawLen > 0 ? ((cur - rawLen) / rawLen * 100).toFixed(2) : '0.00') + ' %).';
     } else msg = 'No smoothing applied: raw GPS positions are used (' + fmtKm(rawLen) + ').';
@@ -886,19 +886,19 @@ async function loadActivityFromBytes(u8, fileName) {
     const { p, n, Traw, Draw } = track;
     const T = an.T, D = an.D, effT = T[n - 1], effD = D[n - 1];
     $('actName').textContent = act.name || 'Activity';
-    $('actMeta').textContent = [act.type, new Date(p[0].t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })].filter(Boolean).join(' · ');
+    $('actMeta').textContent = [act.type, new Date(p[0].t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })].filter(Boolean).join(' \u00b7 ');
     const el = elevationStats(p);
     const hrs = p.filter(q => q.hr != null).map(q => q.hr);
     const html = [];
     const subD = an.removed && an.removedTime > 0 ? 'with pauses ' + fmtKm(Draw[n - 1]) : (o.useDevice ? 'watch distance' : '');
     html.push(stat('Distance', fmtKm(effD), subD));
     html.push(stat('Recorded time', fmtDur(Traw[n - 1])));
-    if (an.removed && an.removedTime > 0) html.push(stat('Time without pauses', fmtDur(effT), '?' + fmtDur(an.removedTime)));
+    if (an.removed && an.removedTime > 0) html.push(stat('Time without pauses', fmtDur(effT), '\u2212' + fmtDur(an.removedTime)));
     else if (act.session && act.session.timer) html.push(stat('Timer time (watch)', fmtDur(act.session.timer)));
     html.push(stat('Avg pace', fmtPace(effT, effD)));
     html.push(stat('Avg speed', fmtSpeed(effT, effD)));
     if (el) {
-      html.push(stat('Elevation gain / loss', '+' + Math.round(el.gain) + ' / ?' + Math.round(el.loss) + ' m'));
+      html.push(stat('Elevation gain / loss', '+' + Math.round(el.gain) + ' / \u2212' + Math.round(el.loss) + ' m'));
       html.push(stat('Min / max elevation', Math.round(el.min) + ' / ' + Math.round(el.max) + ' m'));
     }
     if (hrs.length) html.push(stat('Avg heart rate', Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length) + ' bpm', 'max ' + Math.max.apply(null, hrs)));
@@ -911,8 +911,8 @@ async function loadActivityFromBytes(u8, fileName) {
     const src = o.pauseMode === 'timer' ? 'watch timer events' : 'speed';
     let msg;
     if (!list.length) msg = 'No pauses of ' + mp + ' s or longer detected (' + src + ').';
-    else msg = list.length + (list.length === 1 ? ' pause' : ' pauses') + ' of ? ' + mp + ' s detected from ' + src + ', total ' + fmtDur(an.pauseTime) +
-      (an.removed ? ' — removed from the activity.' : ' — kept (removal is off).');
+    else msg = list.length + (list.length === 1 ? ' pause' : ' pauses') + ' of \u2265 ' + mp + ' s detected from ' + src + ', total ' + fmtDur(an.pauseTime) +
+      (an.removed ? ' \u2014 removed from the activity.' : ' \u2014 kept (removal is off).');
     $('pauseSummary').textContent = msg;
     $('pauseList').hidden = !list.length;
     $('pauseRows').innerHTML = list.slice(0, 200).map((q, i) =>
@@ -945,8 +945,8 @@ async function loadActivityFromBytes(u8, fileName) {
         else html = '<div class="result"><div class="lbl">Best time for ' + esc(fmtKm(L, 3)) + '</div>' +
           '<div class="big">' + fmtDur(r.time, 1) + '</div><div class="grid">' +
           stat('Pace', fmtPace(r.time, L)) + stat('Speed', fmtSpeed(r.time, L)) +
-          stat('Section', fmtKm(r.ds, 2) + ' ? ' + fmtKm(r.de, 2)) +
-          stat('Clock time', fmtClock(posAtTime(track, T, r.ts).rt) + ' – ' + fmtClock(posAtTime(track, T, r.te).rt)) +
+          stat('Section', fmtKm(r.ds, 2) + ' \u2192 ' + fmtKm(r.de, 2)) +
+          stat('Clock time', fmtClock(posAtTime(track, T, r.ts).rt) + ' \u2013 ' + fmtClock(posAtTime(track, T, r.te).rt)) +
           '</div></div>';
       }
     } else {
@@ -957,10 +957,10 @@ async function loadActivityFromBytes(u8, fileName) {
         if (!r) html = '<div class="result bad">The activity time' + (an.removed ? ' (without pauses)' : '') + ' is ' + fmtDur(T[n - 1]) + ', shorter than the requested ' + fmtDur(W) + '.</div>';
         else html = '<div class="result"><div class="lbl">Best distance in ' + esc(fmtDur(W)) + '</div>' +
           '<div class="big">' + (r.dist / 1000).toFixed(3) + ' <small>km</small></div>' +
-          '<div class="lbl">' + Math.round(r.dist) + ' m · ' + (r.dist / 1609.344).toFixed(3) + ' mi</div><div class="grid">' +
+          '<div class="lbl">' + Math.round(r.dist) + ' m \u00b7 ' + (r.dist / 1609.344).toFixed(3) + ' mi</div><div class="grid">' +
           stat('Pace', fmtPace(W, r.dist)) + stat('Speed', fmtSpeed(W, r.dist)) +
-          stat('Section', fmtKm(r.ds, 2) + ' ? ' + fmtKm(r.de, 2)) +
-          stat('Clock time', fmtClock(posAtTime(track, T, r.ts).rt) + ' – ' + fmtClock(posAtTime(track, T, r.te).rt)) +
+          stat('Section', fmtKm(r.ds, 2) + ' \u2192 ' + fmtKm(r.de, 2)) +
+          stat('Clock time', fmtClock(posAtTime(track, T, r.ts).rt) + ' \u2013 ' + fmtClock(posAtTime(track, T, r.te).rt)) +
           '</div></div>';
       }
     }
